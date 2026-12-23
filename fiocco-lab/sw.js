@@ -6,6 +6,14 @@ async function update(){
  const hash=await crypto.subtle.digest('SHA-256',bytes)
  if(!r.ok||Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')!==revision)throw Error('Versione incompleta')
  await (await caches.open(name)).put(scope,new Response(bytes,{headers:{'Content-Type':'text/html;charset=utf-8'}}))
+ // Keep the installed icon available without a connection, even on a fresh install.
+ const cache=await caches.open(name)
+ await Promise.allSettled(['app.webmanifest','180.png','192.png','512.png'].map(async path=>{
+  const key=scope+path
+  if(await cache.match(key))return
+  const response=await fetch(path.endsWith('.png')?root+path:key,{mode:'no-cors',credentials:'omit',signal:AbortSignal.timeout(6000)})
+  if(response.ok||response.type==='opaque')await cache.put(key,response)
+ }))
  await self.skipWaiting()
 }
 self.oninstall=e=>e.waitUntil(update())
