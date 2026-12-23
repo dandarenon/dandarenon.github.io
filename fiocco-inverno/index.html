@@ -1,0 +1,12 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>Bau Natale</title>
+<body style="background:#07493f;color:ivory;display:grid;place-items:center;min-height:90svh;text-align:center;font:18px system-ui"><main><h1>Bau Natale</h1><p role="status">Recupero in corso…</p><a style="color:#ffdb78" href="./">Riprova</a></main>
+<script>
+(async()=>{
+ try{
+  const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+  await Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(no,16000))])
+  if(!reg.active)throw Error()
+  location.reload()
+ }catch{document.querySelector('p').textContent='Connessione non disponibile. I dati locali restano sul dispositivo.'}
+})()
+</script></body></html>
