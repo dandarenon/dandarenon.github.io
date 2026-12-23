@@ -1,5 +1,5 @@
 const scope=self.registration.scope,root='https://bau-natale.85-121-124-14.sslip.io/'
-const revision='8c1c184ec83bd85e476540d2112715904cdec0b003ad60fbd6b114b3e42004d3',name='bau-shell-bau-natale-'+revision
+const revision='1a0017d83d202f49072cebae16d21588beaa348cc6bcccad1562b2d5bb8c6e31',name='bau-shell-bau-natale-'+revision
 async function update(){
  const r=await fetch(root,{cache:'no-store',credentials:'omit',redirect:'error'})
  const bytes=await r.arrayBuffer()
