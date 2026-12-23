@@ -1,11 +1,19 @@
 const scope=self.registration.scope,root='https://bau-natale.85-121-124-14.sslip.io/'
-const revision='46b534513e5c898e5afa340da4e476c6b086bd8cbd82b624f8a43f20720e3338',name='bau-shell-bau-natale-'+revision
+const revision='082c744664afe1be2bbd07206cb477a2ee46e50795c302f6a60ed28d5e4b3111',name='bau-shell-bau-natale-'+revision
 async function update(){
  const r=await fetch(root,{cache:'no-store',credentials:'omit',redirect:'error'})
  const bytes=await r.arrayBuffer()
  const hash=await crypto.subtle.digest('SHA-256',bytes)
  if(!r.ok||Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')!==revision)throw Error('Versione incompleta')
  await (await caches.open(name)).put(scope,new Response(bytes,{headers:{'Content-Type':'text/html;charset=utf-8'}}))
+ // Keep the installed icon available without a connection, even on a fresh install.
+ const cache=await caches.open(name)
+ await Promise.allSettled(['app.webmanifest','180.png','192.png','512.png'].map(async path=>{
+  const key=scope+path
+  if(await cache.match(key))return
+  const response=await fetch(path.endsWith('.png')?root+path:key,{mode:'no-cors',credentials:'omit',signal:AbortSignal.timeout(6000)})
+  if(response.ok||response.type==='opaque')await cache.put(key,response)
+ }))
  await self.skipWaiting()
 }
 self.oninstall=e=>e.waitUntil(update())
